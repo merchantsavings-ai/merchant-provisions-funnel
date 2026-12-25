@@ -186,7 +186,7 @@
       <a href="#services">Services</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
-      <a class="btn btn-primary header-cta" href="https://calendly.com/david-mp/merchantprovisions" target="_blank" rel="noopener">Book a free call</a>
+      <a class="btn btn-primary header-cta" data-mp-placement="header" href="https://calendly.com/david-mp/merchantprovisions" target="_blank" rel="noopener">Book a free call</a>
     </nav>
   </div>
 </header>
@@ -206,7 +206,7 @@
         </ul>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#lead-form">Get my free breakdown</a>
-          <a class="btn btn-outline" href="https://calendly.com/david-mp/merchantprovisions" target="_blank" rel="noopener">Book a call with David</a>
+          <a class="btn btn-outline" data-mp-placement="hero" href="https://calendly.com/david-mp/merchantprovisions" target="_blank" rel="noopener">Book a call with David</a>
         </div>
         <p class="hero-note">No obligation. Your breakdown is in writing, so you can compare it line by line with what you have now.</p>
         <div class="contact-mini">
@@ -310,7 +310,7 @@
           <div class="spacer"></div>
           <div class="card-actions">
             <button class="btn btn-primary js-select-service" data-service="insurance" type="button">Request an insurance review</button>
-            <a class="card-link" href="https://calendly.com/david-mp/merchantprovisions" target="_blank" rel="noopener">Book a benefits call</a>
+            <a class="card-link" data-mp-placement="insurance_card" href="https://calendly.com/david-mp/merchantprovisions" target="_blank" rel="noopener">Book a benefits call</a>
           </div>
         </article>
       </div>
@@ -353,12 +353,12 @@
           </fieldset>
           <div class="form-field"><label for="leadMsg">Message <span>(optional)</span></label><textarea id="leadMsg" placeholder="Anything helpful: monthly volume, current provider, ticket size, team size, or what you want to fix first."></textarea></div>
           <button class="btn btn-primary" type="submit" style="width:100%;margin-top:16px;font-size:16px;padding:14px">Send my request to David</button>
-          <p class="form-note">Prefer to talk first? Call <a href="tel:+19156674954">(915) 667-4954</a> or <a href="https://calendly.com/david-mp/merchantprovisions" target="_blank" rel="noopener">book a time on Calendly</a>.</p>
+          <p class="form-note">Prefer to talk first? Call <a href="tel:+19156674954">(915) 667-4954</a> or <a data-mp-placement="form_note" href="https://calendly.com/david-mp/merchantprovisions" target="_blank" rel="noopener">book a time on Calendly</a>.</p>
         </form>
         <div class="confirm" id="confirmPanel" aria-live="polite">
           <h3>Your email is ready to send</h3>
           <p>Your mail app should have opened with your details filled in for David. Once you send it, the fastest next step is to grab a time so your breakdown is ready before the call.</p>
-          <a class="btn btn-primary" href="https://calendly.com/david-mp/merchantprovisions" target="_blank" rel="noopener" style="width:100%">Book my free call on Calendly</a>
+          <a class="btn btn-primary" data-mp-placement="confirm_panel" href="https://calendly.com/david-mp/merchantprovisions" target="_blank" rel="noopener" style="width:100%">Book my free call on Calendly</a>
           <p style="margin-top:12px;font-size:14px">Did your mail app not open? Email David directly at <a href="mailto:david@merchantprovisions.com">david@merchantprovisions.com</a> or call <a href="tel:+19156674954">(915) 667-4954</a>.</p>
         </div>
       </div>
@@ -367,7 +367,7 @@
         <div class="side-box">
           <h3>Want to skip the form?</h3>
           <p>Book a short call and bring your latest statement. David will walk through what to look for and what your review will cover.</p>
-          <a class="btn btn-gold" href="https://calendly.com/david-mp/merchantprovisions" target="_blank" rel="noopener">Book on Calendly</a>
+          <a class="btn btn-gold" data-mp-placement="side_box" href="https://calendly.com/david-mp/merchantprovisions" target="_blank" rel="noopener">Book on Calendly</a>
           <small>David Oguh · (915) 667-4954</small>
         </div>
         <div class="section-head" style="margin-bottom:16px">
@@ -398,7 +398,7 @@
         <a href="mailto:david@merchantprovisions.com">david@merchantprovisions.com</a><br />
         <a href="tel:+19156674954">(915) 667-4954</a><br />
         <a href="https://merchantprovisions.com" target="_blank" rel="noopener">merchantprovisions.com</a><br />
-        <a href="https://calendly.com/david-mp/merchantprovisions" target="_blank" rel="noopener">Book a free call</a>
+        <a data-mp-placement="footer" href="https://calendly.com/david-mp/merchantprovisions" target="_blank" rel="noopener">Book a free call</a>
       </div>
     </div>
     <div class="footer-bottom"><span>© 2026 Merchant Provisions. All rights reserved.</span><span>Free breakdown in writing, with no obligation.</span></div>
@@ -407,6 +407,64 @@
 
 <script>
 (function(){
+  // Lead source capture. Values come from the page address and the referring
+  // page, are cleaned and shortened, and are added to the lead email below.
+  // Nothing is sent anywhere by this code. The visitor still sends the email.
+  var sourceParams = new URLSearchParams(window.location.search);
+  function cleanSourceValue(value, maxLength, keepUrlChars){
+    return String(value || '')
+      .replace(/[\u0000-\u001F\u007F]+/g, ' ')
+      .replace(keepUrlChars ? /[^a-zA-Z0-9 _.\-:/%?&=+#~]+/g : /[^a-zA-Z0-9 _.\-/]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, maxLength);
+  }
+  var leadSource = {
+    source: cleanSourceValue(sourceParams.get('utm_source'), 60),
+    medium: cleanSourceValue(sourceParams.get('utm_medium'), 60),
+    campaign: cleanSourceValue(sourceParams.get('utm_campaign'), 80),
+    content: cleanSourceValue(sourceParams.get('utm_content'), 60),
+    referrer: cleanSourceValue(document.referrer, 160, true)
+  };
+  function leadSourceLines(){
+    var hasSourceDetail = !!(leadSource.source || leadSource.medium || leadSource.campaign || leadSource.content || leadSource.referrer);
+    return [
+      '',
+      'How this request arrived:',
+      'Source: ' + (leadSource.source || (hasSourceDetail ? 'unknown' : 'direct')),
+      'Medium: ' + (leadSource.medium || 'unknown'),
+      'Campaign: ' + (leadSource.campaign || 'unknown'),
+      'Content: ' + (leadSource.content || 'unknown'),
+      'Referring page: ' + (leadSource.referrer || 'unknown')
+    ];
+  }
+  function subjectSourceSuffix(){
+    var safeValue = /^[a-z0-9_]+$/i;
+    if(!safeValue.test(leadSource.source) || !safeValue.test(leadSource.medium)){ return ''; }
+    return ' via ' + leadSource.source.replace(/_/g, ' ') + ' ' + leadSource.medium.replace(/_/g, ' ');
+  }
+  // Tag this page own Calendly links as funnel form clicks. An inbound
+  // campaign is preserved so the page or post that sent the visitor keeps
+  // the credit. With no inbound campaign, the campaign is free_review.
+  var calendlyCampaign = leadSource.campaign
+    .replace(/[^a-z0-9_]+/gi, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 80) || 'free_review';
+  var calendlyLinks = document.querySelectorAll('a[data-mp-placement]');
+  for(var c = 0; c < calendlyLinks.length; c++){
+    try{
+      var calendlyUrl = new URL(calendlyLinks[c].href);
+      if(calendlyUrl.hostname === 'calendly.com' && calendlyUrl.pathname.indexOf('/david-mp/') === 0){
+        calendlyUrl.searchParams.set('utm_source', 'funnel');
+        calendlyUrl.searchParams.set('utm_medium', 'form');
+        calendlyUrl.searchParams.set('utm_campaign', calendlyCampaign);
+        calendlyUrl.searchParams.set('utm_content', calendlyLinks[c].getAttribute('data-mp-placement'));
+        calendlyLinks[c].href = calendlyUrl.toString();
+      }
+    }catch(calendlyError){
+      // Leave that link exactly as it was.
+    }
+  }
   var fmt = function(n){ return n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}); };
   var calcForm = document.getElementById('calcForm');
   var results = document.getElementById('calcResults');
@@ -468,6 +526,8 @@
     });
     if(services.length === 0) services.push('Not specified yet, please advise');
     var subject = 'Free review request from ' + biz;
+    var sourceSuffix = subjectSourceSuffix();
+    if(sourceSuffix && (subject + sourceSuffix).length <= 110){ subject += sourceSuffix; }
     var lines = [
       'Name: ' + name,
       'Business: ' + biz,
@@ -481,7 +541,7 @@
       msg || 'No additional message.',
       '',
       'Please send my free breakdown in writing.'
-    ];
+    ].concat(leadSourceLines());
     var mailto = 'mailto:david@merchantprovisions.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
     document.getElementById('confirmPanel').classList.add('show');
     window.location.href = mailto;
